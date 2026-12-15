@@ -36,6 +36,8 @@
 
 感谢 **易拓 AI** 赞助本项目！易拓 AI 提供安全、稳定、透明的 GPT、Claude 等 AI 模型 API 服务（OpenAI 兼容），支持 Codex、Claude Code / Claude 桌面版、DeepSeek 桌面版等客户端**一键配置**——运行配置命令即可自动填入密钥，无需手动粘贴，按量计费、用多少付多少；站内还提供 Skills / MCP 推荐、模型广场，以及基于 GPT Image 2 的文生图与改图。本项目的「AI 文章创作」「AI 润色」默认对接的 OpenAI 兼容 API 即可在易拓 AI 开通：👉 [www.yituohub.si](https://www.yituohub.si/)
 
+**[先试一道改稿题](https://yan9651688.github.io/yituo-ai-lab/reply.html?src=studio)**　客户说「主图换成上周拍的」，可上周拍了两套。你会先问哪一句？示例免登录，附 Codex CLI 作答。调用模型另计费。
+
 </details>
 
 ## 🌐 在线体验
