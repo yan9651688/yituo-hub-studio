@@ -20,6 +20,7 @@
 .scene {
   position: relative;
   height: 100vh;
+  height: 100svh;
   min-height: 620px;
   overflow: hidden;
   background: linear-gradient(180deg, #DDE7EF 0%, #EAF0F5 46%, #F4F6F8 100%);
@@ -158,6 +159,7 @@ body.landing.cursor-ready, body.landing.cursor-ready a, body.landing.cursor-read
   justify-content: center;
   color: var(--dark);
   background: rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   transition: background 0.3s, color 0.3s, transform 0.6s var(--ease), border-color 0.3s;
 }
@@ -177,7 +179,10 @@ body.landing.cursor-ready, body.landing.cursor-ready a, body.landing.cursor-read
 }
 
 @media (max-width: 900px) {
-  .scene-content { left: 6vw; right: 6vw; top: 26vh; }
+  /* 小屏顶栏会折行、推广条会变高，改走文档流，避免文案和顶栏、页脚叠在一起 */
+  .scene { height: auto; min-height: 100vh; min-height: 100svh; padding: max(26vh, 196px) 6vw 150px; }
+  .scene-content { position: relative; left: auto; top: auto; }
+  .cta-row { flex-wrap: wrap; gap: 18px 26px; }
   .scene-foot span:last-child { display: none; }
   .circle-cta { right: 6vw; }
 }

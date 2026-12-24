@@ -199,6 +199,8 @@
       setTimeout(function () { document.addEventListener('click', dismiss); }, 0);
     }
 
+    /* 点按钮时别让编辑器失焦，否则工具条会在松手前收起 */
+    bar.addEventListener('mousedown', function (event) { event.preventDefault(); });
     bar.querySelectorAll('[data-ai-action]').forEach(function (button) {
       button.addEventListener('click', function () { run(button.dataset.aiAction); });
     });

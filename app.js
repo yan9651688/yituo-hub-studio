@@ -312,6 +312,26 @@
   /* 当前打开的下拉；打开任意一个会自动收起前一个 */
   var openDropdown = null;
 
+  /* 弹层锚在各自按钮上，按钮换行后位置不固定：横向收进视口，纵向超出时改为内部滚动 */
+  function placePop(pop) {
+    var gap = 12;
+    pop.style.transform = '';
+    pop.style.maxHeight = '';
+    pop.style.overflowY = '';
+    var rect = pop.getBoundingClientRect();
+    var viewWidth = document.documentElement.clientWidth;
+    var shift = 0;
+    if (rect.right > viewWidth - gap) shift = viewWidth - gap - rect.right;
+    if (rect.left + shift < gap) shift = gap - rect.left;
+    if (shift) pop.style.transform = 'translateX(' + Math.round(shift) + 'px)';
+    /* 整页可滚动时弹层跟着页面走，只有锁定视口高度的桌面布局才需要限高 */
+    if (getComputedStyle(document.body).overflowY === 'hidden') {
+      pop.style.maxHeight = Math.max(160, Math.floor(window.innerHeight - rect.top - gap)) + 'px';
+      pop.style.overflowY = 'auto';
+    }
+  }
+  window.addEventListener('resize', function () { if (openDropdown) placePop(openDropdown.pop); });
+
   function createDropdown(slot, config) {
     var pop = document.createElement('div');
     pop.id = config.popId;
@@ -330,6 +350,7 @@
           openDropdown = dropdown;
           pop.hidden = false;
           config.renderPop();
+          placePop(pop);
         } else {
           if (openDropdown === dropdown) openDropdown = null;
           pop.hidden = true;
@@ -1071,6 +1092,8 @@
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeOpenDropdown(); });
 
   renderThemeButtons();
+  renderLevelControls();
+  renderColorControls();
   setPreviewWidth(previewWidth);
 
   restoreCustomColorways();

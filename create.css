@@ -269,7 +269,7 @@
 }
 
 @media (max-width: 900px) {
-  .create-workspace { grid-template-columns: 1fr; padding: 14px 16px 6px; }
+  .create-workspace { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 6px; }
   .pane { min-height: 320px; }
   .output-pane { min-height: 420px; }
   .topbar { padding: 12px 16px; }
