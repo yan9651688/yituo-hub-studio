@@ -1026,6 +1026,48 @@ checkConditions('update-notice', [
   ['创意主题隐藏视觉等级', appSource.indexOf('function effectiveLevelId()') !== -1]
 ]);
 
+/* 兼容性回归：内容解析、窄屏换行、旧 WebView 与页面弹层。 */
+function bodyTokens(source) { return Converter.parse('# 标题\n\n' + source).slice(1); }
+const listMeta = function (token) { return token && token.meta || []; };
+const nestedList = bodyTokens('- 甲\n  - 乙\n    1. 丙\n- 丁\n\n段落\n\n3. 三\n4. 四');
+const mixedParagraph = bodyTokens('看截图：\n![图](a.png)\n看完了');
+const syntaxParagraph = bodyTokens('用 `==` 和 `===`，C++ 和 C++，++下划线++，==高亮==')[0].raw;
+const inlineImages = bodyTokens('![a](data:image/png;base64,AA==) ![b](data:image/png;base64,BB==)');
+checkConditions('compat-content', [
+  ['嵌套列表逐层展开且不重复', nestedList[0].items.join('|') === '甲|乙|丙|丁'
+    && listMeta(nestedList[0]).map(function (m) { return m.depth; }).join('') === '0120' && listMeta(nestedList[0])[2].ordered],
+  ['有序列表沿用起始序号', listMeta(nestedList[2]).map(function (m) { return m.n; }).join() === '3,4'],
+  ['图文混排保持原顺序', mixedParagraph.map(function (t) { return t.type; }).join() === 'para,image,para'],
+  ['列表里的图片不丢', bodyTokens('- 甲 ![图](a.png)').map(function (t) { return t.type; }).join() === 'list,image'],
+  ['行内代码与 C++ 不被扩展语法误伤', syntaxParagraph === '用 <code>==</code> 和 <code>===</code>，C++ 和 C++，<u>下划线</u>，<mark>高亮</mark>'],
+  ['同一行多张 base64 图片地址完整', inlineImages.map(function (t) { return t.src; }).join() === 'data:image/png;base64,AA==,data:image/png;base64,BB=='],
+  ['序号点与英文撇号保持原样', Themes.zhPunct("1.先整理") === '1.先整理' && Themes.zhPunct("I'm sure it's ok") === "I'm sure it's ok"]
+]);
+
+const compatTokens = Converter.parse('# 标题\n\n' + '这一段导语故意写得很长，超过导读框能放下的字数，用来确认没有合适导语时刊头不会留下空的边框或者底色块。\n\n'
+  + '## 章节\n\n### Long_English_Subsection\n\n' + Array.from({ length: 12 }, function (_v, i) { return (i + 1) + '. 步骤'; }).join('\n'));
+const compatProblems = [];
+Themes.SPECS.forEach(function (spec) {
+  ['minimal-mono', 'static-simple', 'motion-themed-frame'].forEach(function (levelId) {
+    const assets = loadOriginalAssets(OriginalVisuals.assetRequirements(spec.id, levelId, false, manifest));
+    const html = OriginalVisuals.render(compatTokens, spec, { levelId: levelId, motionEnabled: false }, assets, manifest);
+    const name = spec.id + '/' + levelId;
+    const rootStyle = html.slice(0, html.indexOf('>'));
+    if (rootStyle.indexOf('word-break:break-word') === -1 || rootStyle.indexOf('overflow-wrap:anywhere') === -1) compatProblems.push(name + ' 缺少长词换行');
+    if (/<p style="[^"]*"><\/p>/.test(html)) compatProblems.push(name + ' 有空导语段');
+    if (levelId !== 'motion-themed-frame' && /display:flex[^"]*gap:/.test(html)) compatProblems.push(name + ' 使用了 flex gap');
+    if (/>010</.test(html)) compatProblems.push(name + ' 序号补零错误');
+  });
+});
+checkConditions('compat-output', [[compatProblems.slice(0, 5).join('、'), compatProblems.length === 0]]);
+
+checkConditions('compat-page', [
+  ['hidden 属性不被 display 覆盖', /^\[hidden\] \{ display: none !important; \}/m.test(stylesSource)],
+  ['编辑面板不裁切弹层', /\.editor-pane \{ overflow: visible; \}/.test(stylesSource)],
+  ['弹层打开后收进视口', /config\.renderPop\(\);\s*placePop\(pop\);/.test(appSource)],
+  ['首次打开即显示等级与配色', /renderThemeButtons\(\);\s*renderLevelControls\(\);\s*renderColorControls\(\);\s*setPreviewWidth\(previewWidth\);/.test(appSource)]
+]);
+
 featureTestsDone.then(function () {
   process.exit(fail ? 1 : 0);
 }, function (error) {

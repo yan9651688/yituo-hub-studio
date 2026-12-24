@@ -55,10 +55,15 @@
     var map = { ',': '，', '.': '。', '!': '！', '?': '？', ':': '：', ';': '；' };
     return String(s)
       .replace(new RegExp('(' + CJK + ')\\s*([,.!?:;])', 'g'), function (m, a, b) { return a + map[b]; })
-      .replace(new RegExp('([,.!?:;])\\s*(' + CJK + ')', 'g'), function (m, b, a) { return map[b] + a; })
+      .replace(new RegExp('([,.!?:;])\\s*(' + CJK + ')', 'g'), function (m, b, a, at, all) {
+        /* 「1.先整理」里的点是序号，不是句号 */
+        if (b === '.' && /(^|\s)\d{1,3}$/.test(all.slice(0, at))) return m;
+        return map[b] + a;
+      })
       .replace(new RegExp('\\(([^()]*' + CJK + '[^()]*)\\)', 'g'), '（$1）')
       .replace(/"([^"\n]*)"/g, '“$1”')
-      .replace(/'([^'\n]*)'/g, '‘$1’');
+      /* 英文缩写里的撇号（I'm、it's）不是引号 */
+      .replace(/(^|[^A-Za-z0-9])'([^'\n]*)'(?![A-Za-z])/g, '$1‘$2’');
   }
 
   function txt(s) { return esc(zhPunct(s)); }
@@ -72,6 +77,15 @@
 
   function restyleFirstLeaf(html, style) {
     return html.replace(/<span([^>]*?)\s?leaf=""([^>]*)>/, '<span$1 leaf="" style="' + style + '">');
+  }
+
+  /* 荧光笔、下划线里夹了加粗或行内代码时会有多个 leaf，整段都要带上样式；
+   * 已有样式的（行内代码）合并进同一个 style，重复属性会被浏览器丢掉 */
+  function restyleLeaves(html, style) {
+    return html.replace(/<span([^>]*?)\s?leaf=""([^>]*)>/g, function (_m, before, after) {
+      var old = /style="([^"]*)"/.exec(before + after);
+      return '<span leaf="" style="' + (old ? old[1].replace(/;?$/, ';') : '') + style + '">';
+    });
   }
 
   function walkInline(nodes, spec, state) {
@@ -100,12 +114,12 @@
         continue;
       }
       if (tag === 'MARK') {
-        html += restyleFirstLeaf(walkInline(n.childNodes, spec, state),
+        html += restyleLeaves(walkInline(n.childNodes, spec, state),
           'background:linear-gradient(transparent 60%,' + spec.c.light + ' 60%);font-weight:600;');
         continue;
       }
       if (tag === 'U') {
-        html += restyleFirstLeaf(walkInline(n.childNodes, spec, state), spec.underline);
+        html += restyleLeaves(walkInline(n.childNodes, spec, state), spec.underline);
         continue;
       }
       if (tag === 'DEL' || tag === 'S') {
@@ -350,17 +364,18 @@
 
   function buildList(spec, t) {
     var h = '<section style="margin:18px 0;">';
-    for (var i = 0; i < t.items.length; i++) {
-      var it = inline(t.items[i], spec, { allowKeyword: true, firstStrongDone: false });
+    var rows = Shared.listRows(t);
+    for (var i = 0; i < rows.length; i++) {
+      var it = inline(rows[i].html, spec, { allowKeyword: true, firstStrongDone: false });
       var marker;
-      if (t.ordered) {
-        marker = '<span style="color:' + spec.c.primary + ';font-weight:800;font-size:14px;" leaf="">' + (i + 1) + '. </span>';
+      if (rows[i].ordered) {
+        marker = '<span style="color:' + spec.c.primary + ';font-weight:800;font-size:14px;" leaf="">' + rows[i].n + '. </span>';
       } else {
         marker = '<span style="color:' + spec.c.primary + ';font-size:11px;" leaf="">● </span>';
       }
-      h += '<section style="display:flex;margin:10px 0;">'
+      h += '<section style="display:flex;margin:10px 0 10px ' + rows[i].depth * 20 + 'px;">'
         + '<section style="flex-shrink:0;margin-right:7px;line-height:1.9;">' + marker + '</section>'
-        + '<section style="flex:1;font-size:15px;line-height:1.9;color:' + spec.c.text + ';text-align:justify;">' + it + '</section>'
+        + '<section style="flex:1;min-width:0;font-size:15px;line-height:1.9;color:' + spec.c.text + ';text-align:justify;">' + it + '</section>'
         + '</section>';
     }
     return h + '</section>';
@@ -468,7 +483,7 @@
     out = out.concat(bodyHtml);
     var sigAuthor = signature.author || opt.author || '';
     out.push(buildSignature(spec, { author: sigAuthor, intro: signature.intro || '' }));
-    return '<section style="font-family:-apple-system,BlinkMacSystemFont,\'Helvetica Neue\',\'PingFang SC\',\'Microsoft YaHei\',sans-serif;padding:4px 6px;">'
+    return '<section style="font-family:-apple-system,BlinkMacSystemFont,\'Helvetica Neue\',\'PingFang SC\',\'Microsoft YaHei\',sans-serif;padding:4px 6px;' + Shared.WRAP_STYLE + '">'
       + out.join('\n') + '</section>';
   }
 

@@ -43,7 +43,7 @@
     var halfCount = 0;
     var halfSamples = [];
     for (var i = 0; i < leafTexts.length; i++) {
-      var t = leafTexts[i].replace(/<[^>]+>/g, '');
+      var t = leafTexts[i].replace(/<[^>]+>/g, '').replace(/(^|\s)\d{1,3}\.(?=[\u4e00-\u9fff])/g, '$1');
       var hits = t.match(/[\u4e00-\u9fff][,.!?:;]|[,.!?:;][\u4e00-\u9fff]/g) || [];
       if (hits.length) {
         halfCount += hits.length;

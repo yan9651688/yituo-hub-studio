@@ -169,12 +169,14 @@
     return 'background:' + p.paper;
   }
 
+  var WRAP_STYLE = Shared.WRAP_STYLE;
+
   function shell(p, levelId, content) {
     var pad = p.density === 'airy' ? '30px 22px' : (p.density === 'compact' ? '22px 18px' : '26px 20px');
     return '<section data-original-system="production-v6" data-original-level="' + esc(levelId)
       + '" data-original-style="' + esc(p.styleId)
       + '" style="max-width:750px;margin:0 auto;padding:' + pad + ';box-sizing:border-box;'
-      + (p.creative ? 'width:100%;min-width:0;word-wrap:break-word;overflow-wrap:anywhere;' : '')
+      + (p.creative ? 'width:100%;min-width:0;word-wrap:break-word;' : '') + WRAP_STYLE
       + canvasStyle(p) + ';color:' + p.ink
       + ';font-family:-apple-system,BlinkMacSystemFont,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;">'
       + content + '</section>';
@@ -210,8 +212,8 @@
     }
     if (kind === 'ink-scroll') {
       return '<section style="padding:8px 0 30px;">'
-        + '<section style="display:flex;align-items:stretch;gap:16px;">'
-        + '<section style="flex:none;width:30px;padding:14px 0;border:1px solid ' + p.accent + ';text-align:center;box-sizing:border-box;">'
+        + '<section style="display:flex;align-items:stretch;">'
+        + '<section style="flex:none;width:30px;margin-right:16px;padding:14px 0;border:1px solid ' + p.accent + ';text-align:center;box-sizing:border-box;">'
         + '<p style="margin:0;font-family:STKaiti,KaiTi,serif;font-size:13px;line-height:1.5;color:' + p.accent + ';">' + raw('墨<br/>卷<br/>壹') + '</p></section>'
         + '<section style="flex:1;min-width:0;padding:6px 0 0;">'
         + '<p style="margin:0 0 14px;font-size:10px;letter-spacing:.4em;color:' + p.muted + ';">' + text('水墨长卷 · INK SCROLL') + '</p>'
@@ -227,8 +229,8 @@
         + '<span style="font-size:9px;">' + text('VOL. 01') + '</span><span style="font-size:9px;font-weight:800;color:' + p.accent + ';">' + text('号外 · EXTRA') + '</span><span style="font-size:9px;">' + text('定价 一份关注') + '</span></section>'
         + '<p style="margin:16px 0 4px;text-align:center;font-family:STSong,SimSun,serif;font-size:12px;letter-spacing:.6em;color:' + p.ink + ';">' + text('THE DAILY GAZETTE') + '</p>'
         + '<h1 style="margin:6px 0 0;text-align:center;font-family:STSong,SimSun,serif;font-size:30px;line-height:1.25;font-weight:900;color:' + p.ink + ';">' + titleHtml + '</h1>'
-        + '<section style="margin:16px 0 0;border-top:1px solid ' + p.ink + ';border-bottom:3px double ' + p.ink + ';padding:12px 2px;">'
-        + '<p style="margin:0;font-family:STSong,SimSun,serif;font-size:14px;line-height:1.9;color:' + p.ink + ';text-align:justify;">' + text('【本报讯】') + leadHtml + '</p></section></section>';
+        + (article.leadRaw ? '<section style="margin:16px 0 0;border-top:1px solid ' + p.ink + ';border-bottom:3px double ' + p.ink + ';padding:12px 2px;">'
+        + '<p style="margin:0;font-family:STSong,SimSun,serif;font-size:14px;line-height:1.9;color:' + p.ink + ';text-align:justify;">' + text('【本报讯】') + leadHtml + '</p></section>' : '') + '</section>';
     }
     if (kind === 'pixel-hud') {
       return '<section style="padding:0 6px 6px 0;background:' + p.ink + ';margin-bottom:26px;">'
@@ -257,7 +259,7 @@
       return '<section style="margin:0 0 30px;border-bottom:1px solid ' + p.ink + ';">'
         + '<p style="margin:0 0 8px;font-size:10px;font-weight:900;letter-spacing:.3em;color:' + p.accent + ';">' + text('本期要目') + '</p>'
         + items.map(function (item, index) {
-          return '<section style="display:flex;gap:12px;padding:8px 0;border-top:1px solid ' + p.line + ';"><span style="flex:none;font-family:STSong,SimSun,serif;font-size:12px;font-weight:900;color:' + p.ink + ';">' + text('第' + ZH_NUM[index] + '版') + '</span><span style="font-family:STSong,SimSun,serif;font-size:13px;color:' + p.ink + ';">' + text(item) + '</span></section>';
+          return '<section style="display:flex;padding:8px 0;border-top:1px solid ' + p.line + ';"><span style="flex:none;margin-right:12px;font-family:STSong,SimSun,serif;font-size:12px;font-weight:900;color:' + p.ink + ';">' + text('第' + ZH_NUM[index] + '版') + '</span><span style="font-family:STSong,SimSun,serif;font-size:13px;color:' + p.ink + ';">' + text(item) + '</span></section>';
         }).join('') + '</section>';
     }
     if (p.brief === 'pixel-quest') {
@@ -268,8 +270,8 @@
         }).join('') + '</section>';
     }
     if (p.brief === 'film-frames') {
-      return '<section style="display:flex;gap:6px;margin:0 0 30px;">' + items.map(function (item, index) {
-        return '<section style="flex:1;min-width:0;padding:10px 8px;border:1px solid ' + p.line + ';border-top:3px solid ' + p.accent + ';background:' + p.surface + ';">'
+      return '<section style="display:flex;margin:0 0 30px;">' + items.map(function (item, index) {
+        return '<section style="flex:1;min-width:0;' + (index ? 'margin-left:6px;' : '') + 'padding:10px 8px;border:1px solid ' + p.line + ';border-top:3px solid ' + p.accent + ';background:' + p.surface + ';">'
           + '<p style="margin:0 0 6px;font-family:Menlo,Consolas,monospace;font-size:9px;color:' + p.accent + ';">' + text('SCENE ' + (index + 1)) + '</p>'
           + '<p style="margin:0;font-size:12px;line-height:1.55;color:' + p.ink + ';">' + text(item) + '</p></section>';
       }).join('') + '</section>';
@@ -306,9 +308,9 @@
     for (var i = 0; i < 8; i++) stripes += '<span style="display:inline-block;width:12.5%;height:8px;background:' + (i % 2 ? p.paper : p.accent2) + ';"></span>';
     return '<section style="margin:38px 0 18px;border:1px solid ' + p.accent2 + ';border-radius:' + p.radius + 'px;overflow:hidden;">'
       + '<p style="margin:0;font-size:0;line-height:8px;white-space:nowrap;">' + stripes + '</p>'
-      + '<section style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:' + p.surface + ';">'
-      + '<span style="flex:none;font-family:Menlo,Consolas,monospace;font-size:10px;font-weight:800;color:' + p.accent + ';">' + text('SCENE ' + nn) + '</span>'
-      + '<h2 style="margin:0;font-family:STSong,SimSun,serif;font-size:18px;line-height:1.4;font-weight:800;color:' + p.ink + ';">' + text(section.title) + '</h2></section></section>';
+      + '<section style="display:flex;align-items:center;padding:10px 12px;background:' + p.surface + ';">'
+      + '<span style="flex:none;margin-right:12px;font-family:Menlo,Consolas,monospace;font-size:10px;font-weight:800;color:' + p.accent + ';">' + text('SCENE ' + nn) + '</span>'
+      + '<h2 style="margin:0;flex:1;min-width:0;font-family:STSong,SimSun,serif;font-size:18px;line-height:1.4;font-weight:800;color:' + p.ink + ';">' + text(section.title) + '</h2></section></section>';
   }
 
   function creativeQuote(token, p) {
@@ -352,7 +354,12 @@
       + '<p style="margin:10px 0 0;font-size:10px;letter-spacing:.4em;color:' + p.muted + ';">' + text(p.name + ' · 感谢阅读') + '</p></section>';
   }
 
+  /* 没有合适的导语时去掉导语段，不留空边框和空底色块 */
   function header(article, p, spec) {
+    return headerHtml(article, p, spec).replace(/<p style="[^"]*"><\/p>/g, '');
+  }
+
+  function headerHtml(article, p, spec) {
     if (p.creative) return creativeHeader(article, p, spec);
     var titleHtml = text(article.title);
     var leadHtml = inline(article.leadRaw, spec);
@@ -395,9 +402,9 @@
         + '<p style="margin:20px 0 0;padding:14px;border:1px solid ' + p.line + ';font-size:14px;line-height:1.85;color:' + p.muted + ';">' + leadHtml + '</p></section>';
     }
     if (kind === 'vertical-seal') {
-      return '<section style="display:flex;gap:18px;padding:14px 0 32px;border-bottom:1px solid ' + p.line + ';">'
-        + '<section style="width:34px;flex:none;padding:12px 6px;background:' + p.accent + ';color:' + p.accentOn + ';text-align:center;font-size:10px;line-height:1.45;box-sizing:border-box;">' + raw('静<br/>态<br/>刊<br/>读') + '</section>'
-        + '<section><p style="margin:0 0 12px;font-size:10px;color:' + p.muted + ';">' + nameHtml + '</p>'
+      return '<section style="display:flex;padding:14px 0 32px;border-bottom:1px solid ' + p.line + ';">'
+        + '<section style="width:34px;flex:none;margin-right:18px;padding:12px 6px;background:' + p.accent + ';color:' + p.accentOn + ';text-align:center;font-size:10px;line-height:1.45;box-sizing:border-box;">' + raw('静<br/>态<br/>刊<br/>读') + '</section>'
+        + '<section style="flex:1;min-width:0;"><p style="margin:0 0 12px;font-size:10px;color:' + p.muted + ';">' + nameHtml + '</p>'
         + '<h1 style="margin:0;font-family:STKaiti,KaiTi,serif;font-size:28px;line-height:1.35;font-weight:700;">' + titleHtml + '</h1>'
         + '<p style="margin:18px 0 0;font-size:14px;line-height:1.95;color:' + p.muted + ';">' + leadHtml + '</p></section></section>';
     }
@@ -454,15 +461,15 @@
     while (items.length < 3) items.push('延伸思考');
     if (['columns', 'number-grid', 'metric-row', 'tile-grid', 'status-grid'].indexOf(p.brief) !== -1) {
       var cells = items.map(function (item, index) {
-        return '<section style="flex:1;min-width:0;padding:14px 10px;border:' + p.border + 'px solid ' + p.line + ';background:' + p.surface + ';">'
+        return '<section style="flex:1;min-width:0;' + (index ? 'margin-left:8px;' : '') + 'padding:14px 10px;border:' + p.border + 'px solid ' + p.line + ';background:' + p.surface + ';">'
           + '<p style="margin:0 0 8px;font-size:9px;font-weight:850;color:' + p.accent + ';">' + text('0' + (index + 1)) + '</p>'
           + '<p style="margin:0;font-size:12px;line-height:1.55;color:' + surfaceInk(p) + ';">' + text(item) + '</p></section>';
       }).join('');
-      return '<section style="display:flex;gap:8px;margin:26px 0 32px;">' + cells + '</section>';
+      return '<section style="display:flex;margin:26px 0 32px;">' + cells + '</section>';
     }
     if (['ledger', 'spec-list', 'quiet-list', 'dark-ledger'].indexOf(p.brief) !== -1) {
       var rows = items.map(function (item, index) {
-        return '<section style="display:flex;gap:14px;padding:11px 0;border-bottom:1px solid ' + p.line + ';"><span style="font-size:10px;color:' + p.accent + ';">' + text('0' + (index + 1)) + '</span><span style="font-size:12px;color:' + surfaceInk(p) + ';">' + text(item) + '</span></section>';
+        return '<section style="display:flex;padding:11px 0;border-bottom:1px solid ' + p.line + ';"><span style="flex:none;margin-right:14px;font-size:10px;color:' + p.accent + ';">' + text('0' + (index + 1)) + '</span><span style="flex:1;min-width:0;font-size:12px;color:' + surfaceInk(p) + ';">' + text(item) + '</span></section>';
       }).join('');
       return '<section style="margin:26px 0 34px;padding:4px 16px;border-left:3px solid ' + p.accent + ';background:' + p.surface + ';">' + rows + '</section>';
     }
@@ -484,7 +491,7 @@
         + '<h2 style="margin:0;font-family:' + family + ';font-size:19px;line-height:1.4;color:' + p.ink + ';">' + text(section.title) + '</h2></section>';
     }
     if (['block-index', 'boxed-number'].indexOf(kind) !== -1) {
-      return '<section style="display:flex;align-items:center;gap:12px;margin:34px 0 17px;"><span style="padding:6px 9px;background:' + p.accent + ';border:' + p.border + 'px solid ' + p.ink + ';color:' + p.accentOn + ';font-size:11px;font-weight:900;">' + text(n < 10 ? '0' + n : String(n)) + '</span><h2 style="margin:0;font-size:19px;line-height:1.35;">' + text(section.title) + '</h2></section>';
+      return '<section style="display:flex;align-items:center;margin:34px 0 17px;"><span style="flex:none;margin-right:12px;padding:6px 9px;background:' + p.accent + ';border:' + p.border + 'px solid ' + p.ink + ';color:' + p.accentOn + ';font-size:11px;font-weight:900;">' + text(n < 10 ? '0' + n : String(n)) + '</span><h2 style="margin:0;flex:1;min-width:0;font-size:19px;line-height:1.35;">' + text(section.title) + '</h2></section>';
     }
     if (['chapter-seal', 'leaf-index', 'rounded-tab', 'pill-index'].indexOf(kind) !== -1) {
       var radius = ['rounded-tab', 'pill-index'].indexOf(kind) !== -1 ? 999 : p.radius;
@@ -499,8 +506,8 @@
 
   function buildAdvancedSubsection(token, p) {
     return '<section data-advanced-effect="subsection" style="display:flex;align-items:center;margin:27px 0 14px;">'
-      + '<span style="display:block;width:3px;height:16px;margin-right:10px;border-radius:2px;background:' + p.accent + ';"></span>'
-      + '<span style="font-size:14.5px;line-height:1.45;font-weight:750;color:' + p.ink + ';">'
+      + '<span style="display:block;flex:none;width:3px;height:16px;margin-right:10px;border-radius:2px;background:' + p.accent + ';"></span>'
+      + '<span style="flex:1;min-width:0;font-size:14.5px;line-height:1.45;font-weight:750;color:' + p.ink + ';">'
       + text(token.text) + '</span></section>';
   }
 
@@ -525,13 +532,15 @@
       + 'padding:14px 15px;border:1px solid ' + p.line + ';border-radius:' + p.radius + 'px;background:' + p.surface + ';">'
       + '<p style="margin:0 0 8px;font-size:7.5px;line-height:1.4;letter-spacing:.15em;font-weight:750;color:'
       + p.accent2 + ';">' + text(token.ordered ? 'ORDERED / 步骤列表' : 'UNORDERED / 要点列表') + '</p>';
-    token.items.forEach(function (item, index) {
-      h += '<section style="display:flex;gap:9px;padding:8px 0;'
-        + (index ? 'border-top:1px solid ' + p.line + ';' : '') + '">'
-        + '<span style="flex:0 0 20px;font-size:8.5px;line-height:1.85;color:' + p.accent + ';font-weight:800;">'
-        + text(token.ordered ? ('0' + (index + 1)) : '—') + '</span>'
-        + '<span style="min-width:0;font-size:13px;line-height:1.85;color:' + p.ink + ';text-wrap:pretty;overflow-wrap:anywhere;">'
-        + inline(item, spec) + '</span></section>';
+    Shared.listRows(token).forEach(function (row, index) {
+      var number = row.n < 10 ? '0' + row.n : String(row.n);
+      h += '<section style="display:flex;'
+        + (row.depth ? 'margin-left:' + row.depth * 20 + 'px;padding:0 0 8px;'
+          : 'padding:8px 0;' + (index ? 'border-top:1px solid ' + p.line + ';' : '')) + '">'
+        + '<span style="flex:0 0 20px;margin-right:9px;font-size:8.5px;line-height:1.85;color:' + p.accent + ';font-weight:800;">'
+        + text(row.ordered ? number : (row.depth ? '·' : '—')) + '</span>'
+        + '<span style="flex:1;min-width:0;font-size:13px;line-height:1.85;color:' + p.ink + ';text-wrap:pretty;overflow-wrap:anywhere;">'
+        + inline(row.html, spec) + '</span></section>';
     });
     return h + '</section>';
   }
@@ -693,7 +702,7 @@
 
   function minimalBody(token, spec) {
     if (token.type === 'quote') return '<section style="margin:24px 0;padding:18px 0;border-top:1px solid #111111;border-bottom:1px solid #111111;"><p style="margin:0;font-family:STSong,SimSun,serif;font-size:17px;line-height:1.75;color:#111111;">' + text(token.text) + '</p></section>';
-    if (token.type === 'list') return token.items.map(function (item, index) { return '<p style="margin:8px 0;font-size:14px;line-height:1.9;color:#111111;">' + text((token.ordered ? (index + 1) + '. ' : '— ')) + inline(item, spec) + '</p>'; }).join('');
+    if (token.type === 'list') return Shared.listRows(token).map(function (row) { return '<p style="margin:8px 0 8px ' + row.depth * 20 + 'px;font-size:14px;line-height:1.9;color:#111111;">' + text(row.ordered ? row.n + '. ' : (row.depth ? '· ' : '— ')) + inline(row.html, spec) + '</p>'; }).join('');
     if (token.type === 'para') return '<p style="margin:0 0 17px;font-size:14px;line-height:2;letter-spacing:.02em;color:#111111;">' + inline(token.raw, spec) + '</p>';
     return bodyBlock(token, { ink: '#111111', muted: '#5E5E5E', accent: '#111111', accent2: '#D8D8D8', line: '#D8D8D8', surface: '#FFFFFF', radius: 0, border: 1, quote: 'oversize', density: 'airy' }, spec);
   }
@@ -707,7 +716,7 @@
       section.items.forEach(function (token) { parts.push(minimalBody(token, minimalSpec)); });
     });
     parts.push('<section style="margin-top:42px;padding-top:14px;border-top:1px solid #111111;"><p style="margin:0;font-size:9px;letter-spacing:.2em;color:#5E5E5E;">' + text('ARTICLE END') + '</p></section>');
-    return '<section data-original-system="production-v6" data-original-level="minimal-mono" style="max-width:750px;margin:0 auto;padding:34px 24px;box-sizing:border-box;background:#FFFFFF;color:#111111;font-family:-apple-system,BlinkMacSystemFont,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;">' + parts.join('\n') + '</section>';
+    return '<section data-original-system="production-v6" data-original-level="minimal-mono" style="max-width:750px;margin:0 auto;padding:34px 24px;box-sizing:border-box;' + WRAP_STYLE + 'background:#FFFFFF;color:#111111;font-family:-apple-system,BlinkMacSystemFont,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;">' + parts.join('\n') + '</section>';
   }
 
   function component(manifest, styleId, role) {
@@ -945,6 +954,7 @@
       staticTitle.parentNode.replaceChild(doc.importNode(motionTitle, true), staticTitle);
     }
 
+    root.setAttribute('style', (root.getAttribute('style') || '').replace(/;?\s*$/, ';') + WRAP_STYLE);
     root.setAttribute('data-original-system', 'production-template-v6');
     root.setAttribute('data-original-level', level.id);
     root.setAttribute('data-original-style', p.styleId);

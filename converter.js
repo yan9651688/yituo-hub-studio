@@ -18,6 +18,20 @@
   var Themes = (typeof window !== 'undefined' && window.Md2GZHThemes)
     || (typeof require === 'function' ? require('./themes.js') : null);
 
+  /* 行内代码和链接地址（含 base64 图片结尾的 ==）先换成占位符，扩展语法处理完再放回 */
+  function inlineSyntax(line) {
+    var kept = [];
+    return line
+      .replace(/(`+)(?:(?!\1)[^\n])+\1|\]\([^)\n]*\)/g, function (m) {
+        kept.push(m);
+        return '\uE000' + (kept.length - 1) + '\uE001';
+      })
+      .replace(/==(?!\s)([^=\n]*[^=\s])==/g, '<mark>$1</mark>')
+      /* 前面紧跟英文字母或数字的 ++ 不算下划线：C++、i++ */
+      .replace(/(^|[^A-Za-z0-9+])\+\+(?!\s)([^+\n]*[^+\s])\+\+/g, '$1<u>$2</u>')
+      .replace(/\uE000(\d+)\uE001/g, function (_m, i) { return kept[Number(i)]; });
+  }
+
   /* 按围栏代码块切分，只对非代码区做行内语法替换，避免污染代码 */
   function preprocess(md) {
     var lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
@@ -27,9 +41,7 @@
       var line = lines[i];
       if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
       if (inFence) { out.push(line); continue; }
-      out.push(line
-        .replace(/==([^=\n]+)==/g, '<mark>$1</mark>')
-        .replace(/\+\+([^+\n]+)\+\+/g, '<u>$1</u>'));
+      out.push(inlineSyntax(line));
     }
     return out.join('\n');
   }
@@ -56,6 +68,60 @@
   function detectIntro(text) {
     var m = text.match(/^我是\s*.{1,24}\s*[，,、]\s*(.+)$/);
     return m ? m[1].replace(/[。.]$/, '') : '';
+  }
+
+  function imageToken(img) {
+    return { type: 'image', src: img.getAttribute('src') || '', alt: (img.getAttribute('alt') || '').trim() };
+  }
+
+  function removeAll(nodes) {
+    for (var i = nodes.length - 1; i >= 0; i--) if (nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
+  }
+
+  function isList(el) { return el.tagName === 'UL' || el.tagName === 'OL'; }
+
+  /* 列表逐层展开：每个 li 只取自己的内容，子列表按 depth 单独成行 */
+  function collectList(listEl, depth, out) {
+    var ordered = listEl.tagName === 'OL';
+    var n = ordered ? (parseInt(listEl.getAttribute('start'), 10) || 1) : 1;
+    for (var i = 0; i < listEl.children.length; i++) {
+      var li = listEl.children[i];
+      if (li.tagName !== 'LI') continue;
+      var own = li.cloneNode(true);
+      removeAll(Array.prototype.filter.call(own.children, isList));
+      var imgs = own.querySelectorAll('img');
+      for (var g = 0; g < imgs.length; g++) out.images.push(imageToken(imgs[g]));
+      removeAll(imgs);
+      out.items.push(own.innerHTML.trim());
+      out.meta.push({ depth: depth, ordered: ordered, n: n++ });
+      for (var c = 0; c < li.children.length; c++) {
+        if (isList(li.children[c])) collectList(li.children[c], depth + 1, out);
+      }
+    }
+    return out;
+  }
+
+  /* 图文混排的段落按原顺序拆开，图片不再被提到文字前面 */
+  function splitParagraph(node) {
+    var out = [];
+    var holder = node.cloneNode(false);
+    function flush() {
+      if (textOf(holder)) out.push({ type: 'para', raw: holder.innerHTML.replace(/^(?:\s|<br\s*\/?>)+|(?:\s|<br\s*\/?>)+$/gi, '') });
+      holder.innerHTML = '';
+    }
+    for (var i = 0; i < node.childNodes.length; i++) {
+      var child = node.childNodes[i].cloneNode(true);
+      var imgs = child.nodeType !== 1 ? [] : (child.tagName === 'IMG' ? [child] : child.querySelectorAll('img'));
+      if (imgs.length) {
+        flush();
+        for (var g = 0; g < imgs.length; g++) out.push(imageToken(imgs[g]));
+        if (child.tagName === 'IMG') continue;
+        removeAll(imgs);
+      }
+      holder.appendChild(child);
+    }
+    flush();
+    return out;
   }
 
   function splitCoverTitle(raw) {
@@ -116,10 +182,9 @@
         continue;
       }
       if (tag === 'UL' || tag === 'OL') {
-        var items = [];
-        var lis = node.querySelectorAll('li');
-        for (var L = 0; L < lis.length; L++) items.push(lis[L].innerHTML.trim());
-        tokens.push({ type: 'list', ordered: tag === 'OL', items: items });
+        var list = collectList(node, 0, { items: [], meta: [], images: [] });
+        tokens.push({ type: 'list', ordered: tag === 'OL', items: list.items, meta: list.meta });
+        tokens = tokens.concat(list.images);
         continue;
       }
       if (tag === 'TABLE') {
@@ -137,14 +202,13 @@
       if (tag === 'P') {
         var imgs = node.querySelectorAll('img');
         var textAll = textOf(node);
-        for (var g = 0; g < imgs.length; g++) {
-          tokens.push({ type: 'image', src: imgs[g].getAttribute('src') || '', alt: (imgs[g].getAttribute('alt') || '').trim() });
-        }
         if (!textAll) {
+          for (var g = 0; g < imgs.length; g++) tokens.push(imageToken(imgs[g]));
           if (!imgs.length && /<br\s*\/?\s*>/i.test(node.innerHTML)) tokens.push({ type: 'divider' });
           continue;
         }
         if (isSignature(textAll)) {
+          for (var s = 0; s < imgs.length; s++) tokens.push(imageToken(imgs[s]));
           var au = detectAuthor(textAll);
           var prev = tokens[tokens.length - 1];
           if (prev && prev.type === 'signature') {
@@ -154,10 +218,7 @@
           }
           continue;
         }
-        var clone = node.cloneNode(true);
-        var ci = clone.querySelectorAll('img');
-        for (var d = 0; d < ci.length; d++) ci[d].parentNode.removeChild(ci[d]);
-        tokens.push({ type: 'para', raw: clone.innerHTML.trim() });
+        tokens = tokens.concat(splitParagraph(node));
         continue;
       }
       var innerText = textOf(node);

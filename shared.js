@@ -52,6 +52,20 @@
     return html;
   }
 
+  /* 长英文、链接、代码没有断点，手机宽度下会顶出版心。
+   * word-break:break-word 照顾不认识 overflow-wrap:anywhere 的旧 WebView；两者都会继承，写在外壳即可。 */
+  var WRAP_STYLE = 'word-break:break-word;overflow-wrap:anywhere;';
+
+  /* 列表 token → 逐行渲染数据；meta 缺失时按单层列表处理 */
+  function listRows(token) {
+    return token.items.map(function (html, index) {
+      var meta = token.meta && token.meta[index];
+      return meta
+        ? { html: html, depth: meta.depth, ordered: meta.ordered, n: meta.n }
+        : { html: html, depth: 0, ordered: !!token.ordered, n: index + 1 };
+    });
+  }
+
   /* 轻提示：同一元素重复调用自动复位计时器 */
   function toast(element, message, duration) {
     if (!element) return;
@@ -94,6 +108,8 @@
     placeholderRatio: placeholderRatio,
     TRAFFIC_LIGHTS: TRAFFIC_LIGHTS,
     trafficLightsHtml: trafficLightsHtml,
+    WRAP_STYLE: WRAP_STYLE,
+    listRows: listRows,
     toast: toast,
     warnOnce: warnOnce,
     CHEVRON_SVG: CHEVRON_SVG,
