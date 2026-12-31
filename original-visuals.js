@@ -200,6 +200,23 @@
     var titleHtml = text(article.title);
     var leadHtml = inline(article.leadRaw, spec);
     var kind = p.header;
+    if (kind === 'manual-cover') {
+      return '<section style="margin:0 0 26px;padding:18px 18px 20px;background:' + p.surface
+        + ';border:1px solid ' + p.line + ';border-top:4px solid ' + p.accent
+        + ';border-radius:' + p.radius + 'px;box-sizing:border-box;">'
+        + '<section style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;">'
+        + '<span style="font-family:Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:' + p.accent + ';">'
+        + text(spec.en + ' · ' + p.name) + '</span>'
+        + '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:' + p.accent
+        + ';color:' + p.accentOn + ';font-size:10.5px;font-weight:700;line-height:1.5;">'
+        + text('共 ' + article.sections.length + ' 步') + '</span></section>'
+        + '<h1 style="margin:0;font-size:26px;line-height:1.35;font-weight:800;color:' + p.ink + ';overflow-wrap:anywhere;">' + titleHtml + '</h1>'
+        + (article.leadRaw
+          ? '<p style="margin:14px 0 0;padding:10px 12px;background:' + p.paper + ';border:1px solid ' + p.line
+            + ';border-radius:' + p.radius + 'px;font-size:14px;line-height:1.85;color:' + p.muted + ';">' + leadHtml + '</p>'
+          : '')
+        + '</section>';
+    }
     if (kind === 'tidal-masthead') {
       return '<section style="margin:0 0 28px;padding:19px 18px 22px;border-top:6px double ' + p.accent
         + ';border-bottom:1px solid ' + p.line + ';background:' + p.surface + ';">'
@@ -253,6 +270,20 @@
   function creativeBrief(article, p) {
     var items = article.sections.slice(0, 4).map(function (section) { return section.title; });
     if (!items.length) return '';
+    if (p.brief === 'step-roadmap') {
+      return '<section style="margin:0 0 28px;padding:14px 16px;background:' + p.surface
+        + ';border:1px solid ' + p.line + ';border-radius:' + p.radius + 'px;box-sizing:border-box;">'
+        + '<p style="margin:0 0 10px;font-family:Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.14em;color:' + p.accent + ';">'
+        + text('STEPS · 操作路径') + '</p>'
+        + items.map(function (item, index) {
+          var nn = index + 1 < 10 ? '0' + (index + 1) : String(index + 1);
+          return '<section style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;'
+            + (index ? 'border-top:1px solid ' + p.line + ';' : '') + '">'
+            + '<span style="flex:none;display:inline-block;padding:1px 7px;border-radius:' + Math.max(4, p.radius - 2) + 'px;background:' + p.accent
+            + ';color:' + p.accentOn + ';font-family:Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;line-height:1.6;">' + text(nn) + '</span>'
+            + '<span style="flex:1;min-width:0;font-size:13.5px;line-height:1.6;color:' + p.ink + ';overflow-wrap:anywhere;">' + text(item) + '</span></section>';
+        }).join('') + '</section>';
+    }
     if (p.brief === 'gazette-index') {
       return '<section style="margin:0 0 30px;border-bottom:1px solid ' + p.ink + ';">'
         + '<p style="margin:0 0 8px;font-size:10px;font-weight:900;letter-spacing:.3em;color:' + p.accent + ';">' + text('本期要目') + '</p>'
@@ -284,6 +315,14 @@
   function creativeSection(index, section, p) {
     var n = index + 1;
     var nn = n < 10 ? '0' + n : String(n);
+    if (p.section === 'step-header') {
+      return '<section style="display:flex;align-items:center;gap:10px;margin:36px 0 18px;padding:0 0 10px;border-bottom:1px solid ' + p.line + ';">'
+        + '<span style="flex:none;display:inline-block;padding:3px 10px;border-radius:999px;background:' + p.accent
+        + ';color:' + p.accentOn + ';font-family:Menlo,Consolas,monospace;font-size:11px;font-weight:800;letter-spacing:.06em;line-height:1.5;">'
+        + text('STEP ' + nn) + '</span>'
+        + '<h2 style="margin:0;flex:1;min-width:0;font-size:18px;line-height:1.4;font-weight:800;color:' + p.ink + ';overflow-wrap:anywhere;">'
+        + text(section.title) + '</h2></section>';
+    }
     if (p.section === 'ink-numeral') {
       return '<section style="margin:42px 0 20px;text-align:center;">'
         + '<p style="margin:0;font-family:STKaiti,KaiTi,serif;font-size:30px;line-height:1.2;color:' + p.accent + ';">' + text(ZH_NUM[index % 10]) + '</p>'
@@ -312,6 +351,15 @@
   }
 
   function creativeQuote(token, p) {
+    if (p.quote === 'callout-tip') {
+      return '<section data-advanced-effect="quote" style="margin:20px 0 24px;padding:12px 16px;background:' + p.surface
+        + ';border:1px solid ' + p.line + ';border-left:4px solid ' + p.accent
+        + ';border-radius:' + p.radius + 'px;box-sizing:border-box;">'
+        + '<p style="margin:0 0 6px;font-family:Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:' + p.accent + ';">'
+        + text('TIP · 实操提示') + '</p>'
+        + '<p style="margin:0;font-size:14.5px;line-height:1.85;color:' + p.ink + ';overflow-wrap:anywhere;">'
+        + text(token.text) + '</p></section>';
+    }
     if (p.quote === 'pull-quote') {
       return '<section data-advanced-effect="quote" style="margin:22px 8px 24px;padding:14px 4px;border-top:3px double ' + p.ink + ';border-bottom:3px double ' + p.ink + ';text-align:center;">'
         + '<p style="margin:0;font-family:STSong,SimSun,serif;font-size:16px;line-height:1.75;font-weight:800;color:' + p.accent + ';">' + text('“' + token.text + '”') + '</p></section>';
@@ -332,6 +380,14 @@
   }
 
   function creativeFinish(article, p) {
+    if (p.finish === 'manual-done') {
+      return '<section style="margin-top:40px;padding-top:18px;border-top:1px solid ' + p.line + ';text-align:center;">'
+        + '<p style="margin:0;"><span style="display:inline-block;padding:4px 14px;border-radius:999px;background:' + p.surface
+        + ';border:1px solid ' + p.accent + ';font-size:12px;font-weight:700;color:' + p.accent + ';">'
+        + text('✓ 全部步骤完成') + '</span></p>'
+        + '<p style="margin:10px 0 0;font-size:11px;letter-spacing:.18em;color:' + p.muted + ';">'
+        + text(p.name + ' · 感谢阅读') + '</p></section>';
+    }
     if (p.finish === 'gazette-end') {
       return '<section style="margin-top:40px;text-align:center;"><section style="border-top:1px solid ' + p.ink + ';border-bottom:3px double ' + p.ink + ';padding:10px 0;">'
         + '<p style="margin:0;font-family:STSong,SimSun,serif;font-size:13px;font-weight:900;letter-spacing:.4em;color:' + p.ink + ';">' + text('— 本期完 —') + '</p>'

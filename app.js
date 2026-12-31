@@ -1151,11 +1151,11 @@
   }
 
   /* ---------- 版本更新弹窗：每个版本只弹一次 ---------- */
-  var UPDATE_NOTICE_KEY = 'yituo-update-notice-v2026-11-26';
+  var UPDATE_NOTICE_KEY = 'yituo-update-notice-v2026-12-31';
   function showUpdateNotice() {
     try { if (localStorage.getItem(UPDATE_NOTICE_KEY)) return; } catch (error) { return; }
-    if (!Themes.hasSpec('tide-journal')) return;
-    var featured = Themes.getSpec('tide-journal');
+    if (!Themes.hasSpec('tech-manual')) return;
+    var featured = Themes.getSpec('tech-manual');
     var wrap = document.createElement('div');
     wrap.className = 'update-notice';
     wrap.setAttribute('role', 'dialog');
@@ -1164,8 +1164,7 @@
     wrap.innerHTML = '<div class="un-card">'
       + '<button type="button" class="un-close" aria-label="关闭">×</button>'
       + '<h3 id="updateNoticeTitle">新排版 · ' + featured.name + '</h3>'
-      + '<p class="un-lead">孔雀青双线刊头配分镜编号，适合旅行记录与人物随笔。试用即可预览当前文章。</p>'
-      + '<p class="un-foot">AI 创作与润色的默认中转站已迁至 www.yituohub.si。</p>'
+      + '<p class="un-lead">步骤徽章配提示卡，适合工具教程。</p>'
       + '<div class="un-actions"><button type="button" class="un-later">知道了</button><button type="button" class="un-try">立即试试</button></div>'
       + '</div>';
     document.body.appendChild(wrap);

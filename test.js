@@ -89,10 +89,10 @@ const baseThemeCount = Themes.RETIRED_SPECS.length;
 const baseLibrary = { groups: ['editorial', 'classic', 'fresh'] };
 checkConditions('theme-libraries', [
   ['仅一个资源域：基础排版', Themes.LIBRARIES.length === 1 && originalLibrary.name === '基础排版'],
-  ['基础排版 21 套（16 原高级 + 5 创意）', originalThemeCount === 21 && creativeThemeCount === 5],
+  ['基础排版 22 套（16 原高级 + 6 创意）', originalThemeCount === 22 && creativeThemeCount === 6],
   ['无「高级排版」库', Themes.LIBRARIES.every(function (l) { return l.name !== '高级排版'; })],
   ['旧基础主题已下线（18 套仅保留给引擎测试）', baseThemeCount === 18 && Themes.SPECS.every(function (spec) { return ['motion', 'creative'].includes(spec.group); })],
-  ['选择器总数 21', Themes.SPECS.length === 21],
+  ['选择器总数 22', Themes.SPECS.length === 22],
   ['已下线 id 回退到第一套', Themes.hasSpec('ocean') === false && Themes.getSpec('ocean').id === Themes.SPECS[0].id],
   ['引擎仍能取到旧主题', Themes.getEngineSpec('ocean').id === 'ocean'],
   ['app 对已下线主题有回退提示', appSource.indexOf('Themes.hasSpec(config.themeId)') !== -1 && appSource.indexOf('原主题已下线') !== -1]
@@ -998,7 +998,7 @@ for (const id of creativeIds) {
     }
   }
   const signature = OriginalVisuals.render(tokens, spec, { author: '张三', levelId: 'motion-themed-frame' }, {}, null);
-  const marker = { 'ink-scroll': '完', 'retro-gazette': '本期完', 'pixel-console': 'GAME CLEAR', 'film-strip': 'THE END', 'tide-journal': '潮汐手札 · 感谢阅读' }[id];
+  const marker = { 'ink-scroll': '完', 'retro-gazette': '本期完', 'pixel-console': 'GAME CLEAR', 'film-strip': 'THE END', 'tide-journal': '潮汐手札 · 感谢阅读', 'tech-manual': '实操手册 · 感谢阅读' }[id];
   if (signature.indexOf(marker) === -1) { console.log('CREATIVE FAIL marker ' + id); creativeFailures++; }
 }
 console.log('creative-layouts ' + (creativeFailures === 0 ? 'PASS' : 'FAIL') + ' themes=' + creativeIds.length + ' failures=' + creativeFailures);
@@ -1018,8 +1018,36 @@ checkConditions('tide-journal', [
   })]
 ]);
 
+const techManualSpec = Themes.getSpec('tech-manual');
+const techManualRoot = new DOMParser().parseFromString(OriginalVisuals.render(tokens, techManualSpec), 'text/html').body.firstElementChild;
+const techManualQuote = techManualRoot.querySelector('[data-advanced-effect="quote"]');
+checkConditions('tech-manual', [
+  ['刊头顶部实色条', techManualRoot.firstElementChild.style.borderTopStyle === 'solid' && parseFloat(techManualRoot.firstElementChild.style.borderTopWidth) === 4],
+  ['步骤速览与 STEP 02 章节标', techManualRoot.textContent.includes('STEPS · 操作路径') && techManualRoot.textContent.includes('STEP 02')],
+  ['TIP · 实操提示 引文卡', !!techManualQuote && techManualQuote.style.borderLeftStyle === 'solid' && techManualQuote.textContent.includes('TIP · 实操提示')],
+  ['窄屏防溢出', techManualRoot.style.width === '100%' && parseFloat(techManualRoot.style.minWidth) === 0 && techManualRoot.style.overflowWrap === 'anywhere'],
+  ['全部 3 套配色对 surface 和 paper 对比度 >= 4.5', OriginalData.colorwaysForTheme(techManualSpec.id).length === 3 && OriginalData.colorwaysForTheme(techManualSpec.id).every(function (entry) {
+    const p = OriginalData.profileForTheme(techManualSpec.id, entry.id);
+    return [p.ink, p.muted, p.accent, p.accent2].every(function (color) {
+      return Shared.colorContrast(color, p.surface) >= 4.5 && Shared.colorContrast(color, p.paper) >= 4.5;
+    });
+  })]
+]);
+
+/* 回归校验：内联 base64 图片与行内代码中的 ++ / == 不应被扩展标记语法破坏 */
+const trickyBase64 = 'data:image/jpeg;base64,AAA++BBB++CCC==DDD==EEE';
+const trickyMd = '# 标题\n\n正文有 ==高亮== 和 ++下划线++，行内 `a++ + b++ == c == d`。\n\n![说明](' + trickyBase64 + ')\n';
+const trickyTokens = Converter.parse(trickyMd);
+const trickyImg = trickyTokens.find(function (t) { return t.type === 'image'; });
+const trickyPara = trickyTokens.find(function (t) { return t.type === 'para'; });
+checkConditions('preprocess-protect-base64-and-code', [
+  ['base64 图片 src 中的 ++ / == 完整保留', Boolean(trickyImg && trickyImg.src === trickyBase64)],
+  ['正文扩展语法正常生效', Boolean(trickyPara && trickyPara.raw.includes('<mark>高亮</mark>') && trickyPara.raw.includes('<u>下划线</u>'))],
+  ['行内代码中的 ++ / == 未被替换为 HTML 标签', Boolean(trickyPara && trickyPara.raw.includes('<code>a++ + b++ == c == d</code>'))]
+]);
+
 checkConditions('update-notice', [
-  ['版本化 localStorage key', appSource.indexOf("'yituo-update-notice-v2026-11-26'") !== -1],
+  ['版本化 localStorage key', appSource.indexOf("'yituo-update-notice-v2026-12-31'") !== -1],
   ['可关闭', appSource.indexOf('un-close') !== -1 && appSource.indexOf('un-later') !== -1],
   ['立即试试', appSource.indexOf('un-try') !== -1],
   ['弹窗样式 + 移动端适配', stylesSource.indexOf('.update-notice') !== -1 && /@media \(max-width: 640px\) \{\s*\.update-notice/.test(stylesSource)],

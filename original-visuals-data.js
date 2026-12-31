@@ -45,7 +45,8 @@
     { themeId: 'retro-gazette', styleId: 'retro-gazette', name: '复古号外', school: 'creative', creative: true, bestFor: '热点评论、资讯、观点', paper: '#FFFFFF', surface: '#FAF6EE', ink: '#1F1B16', muted: '#6F665A', accent: '#9E2B25', accent2: '#E2C9B2', line: '#CFC4B3', radius: 0, border: 1, header: 'gazette', section: 'gazette-rule', brief: 'gazette-index', quote: 'pull-quote', finish: 'gazette-end', density: 'balanced', backgroundMode: 'white', accentOn: '#FFFFFF' },
     { themeId: 'pixel-console', styleId: 'pixel-console', name: '像素游戏机', school: 'creative', creative: true, bestFor: '教程攻略、清单、轻松科普', paper: '#FFFFFF', surface: '#F4F6FF', ink: '#1B1B3A', muted: '#5E5E7E', accent: '#3B5BDB', accent2: '#FFD43B', line: '#1B1B3A', radius: 0, border: 2, header: 'pixel-hud', section: 'pixel-level', brief: 'pixel-quest', quote: 'dialog-box', finish: 'game-clear', density: 'compact', backgroundMode: 'white', accentOn: '#FFFFFF' },
     { themeId: 'film-strip', styleId: 'film-strip', name: '胶片影志', school: 'creative', creative: true, bestFor: '影评、故事、人物、旅行', paper: '#FFFFFF', surface: '#FBF7EF', ink: '#1C1A17', muted: '#746C60', accent: '#C8902E', accent2: '#2A2724', line: '#E4DCCD', radius: 4, border: 1, header: 'film-reel', section: 'scene-slate', brief: 'film-frames', quote: 'subtitle', finish: 'the-end', density: 'balanced', backgroundMode: 'white', accentOn: '#FFFFFF' },
-    { themeId: 'tide-journal', styleId: 'tide-journal', name: '潮汐手札', school: 'creative', creative: true, bestFor: '旅行、人物、观察随笔', paper: '#FFFFFF', surface: '#EFF7F5', ink: '#122F34', muted: '#47636A', accent: '#086C70', accent2: '#49736C', line: '#BCD4D0', radius: 3, border: 1, header: 'tidal-masthead', section: 'scene-slate', brief: 'quiet-list', quote: 'ink-quote', finish: 'ink-seal', density: 'balanced', backgroundMode: 'white', accentOn: '#FFFFFF' }
+    { themeId: 'tide-journal', styleId: 'tide-journal', name: '潮汐手札', school: 'creative', creative: true, bestFor: '旅行、人物、观察随笔', paper: '#FFFFFF', surface: '#EFF7F5', ink: '#122F34', muted: '#47636A', accent: '#086C70', accent2: '#49736C', line: '#BCD4D0', radius: 3, border: 1, header: 'tidal-masthead', section: 'scene-slate', brief: 'quiet-list', quote: 'ink-quote', finish: 'ink-seal', density: 'balanced', backgroundMode: 'white', accentOn: '#FFFFFF' },
+    { themeId: 'tech-manual', styleId: 'tech-manual', name: '实操手册', school: 'creative', creative: true, bestFor: 'AI 工具、配置教程、实操指南', paper: '#FFFFFF', surface: '#F4F7FC', ink: '#152238', muted: '#4A5A75', accent: '#2B4ACB', accent2: '#3D5A99', line: '#D4DFF0', radius: 6, border: 1, header: 'manual-cover', section: 'step-header', brief: 'step-roadmap', quote: 'callout-tip', finish: 'manual-done', density: 'balanced', backgroundMode: 'white', accentOn: '#FFFFFF' }
   ];
 
   /* ---------- 配色系统 ----------
@@ -61,6 +62,11 @@
 
   var COLORWAYS = {
     /* 创意主题：默认 + 2 套定制配色 */
+    'tech-manual': [
+      { id: 'default', name: '易拓蓝' },
+      { id: 'mint-ops', name: '薄荷绿', colors: { paper: '#FFFFFF', surface: '#F2F9F6', ink: '#122B24', muted: '#436258', accent: '#0E6B53', accent2: '#2B6E5B', line: '#C5DFD5' } },
+      { id: 'slate-doc', name: '石板墨', colors: { paper: '#FFFFFF', surface: '#F6F7F9', ink: '#181C24', muted: '#4B5563', accent: '#334155', accent2: '#475569', line: '#D4DAE3' } }
+    ],
     'tide-journal': [
       { id: 'default', name: '孔雀青' },
       { id: 'tide-blue', name: '潮蓝', colors: { paper: '#FFFFFF', surface: '#F1F6FA', ink: '#1B3043', muted: '#4C6273', accent: '#2E6084', accent2: '#526F84', line: '#C5D4DF' } },

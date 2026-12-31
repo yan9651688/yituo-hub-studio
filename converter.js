@@ -18,7 +18,22 @@
   var Themes = (typeof window !== 'undefined' && window.Md2GZHThemes)
     || (typeof require === 'function' ? require('./themes.js') : null);
 
-  /* 按围栏代码块切分，只对非代码区做行内语法替换，避免污染代码 */
+  /* 按围栏代码块切分，且跳过行内代码、Markdown 链接/图片 URL 与 data URI，避免污染代码和 base64 图片 */
+  function preprocessLine(line) {
+    var saved = [];
+    var protectedLine = line.replace(/`[^`\n]+`|!?\[[^\]\n]*\]\([^)\n]+\)|\b(?:src|href)="[^"\n]*"/g, function (match) {
+      var token = '\u0000KEEP' + saved.length + '\u0000';
+      saved.push(match);
+      return token;
+    });
+    protectedLine = protectedLine
+      .replace(/==([^=\n]+)==/g, '<mark>$1</mark>')
+      .replace(/\+\+([^+\n]+)\+\+/g, '<u>$1</u>');
+    return protectedLine.replace(/\u0000KEEP(\d+)\u0000/g, function (_, idx) {
+      return saved[Number(idx)];
+    });
+  }
+
   function preprocess(md) {
     var lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
     var out = [];
@@ -27,9 +42,7 @@
       var line = lines[i];
       if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
       if (inFence) { out.push(line); continue; }
-      out.push(line
-        .replace(/==([^=\n]+)==/g, '<mark>$1</mark>')
-        .replace(/\+\+([^+\n]+)\+\+/g, '<u>$1</u>'));
+      out.push(preprocessLine(line));
     }
     return out.join('\n');
   }

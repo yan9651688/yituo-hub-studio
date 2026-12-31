@@ -6,10 +6,10 @@
 
 **把 Markdown 一键排成可直接粘贴进微信公众号编辑器的精致 HTML**
 
-21 套基础排版（含 5 款创意主题） · 81 种分级组合 · 79 组动静态组件 · 一键复制
+22 套基础排版（含 6 款创意主题） · 81 种分级组合 · 79 组动静态组件 · 一键复制
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
-[![Themes](https://img.shields.io/badge/themes-21-1D4ED8)](#-21-套基础排版)
+[![Themes](https://img.shields.io/badge/themes-22-1D4ED8)](#-22-套基础排版)
 [![Advanced](https://img.shields.io/badge/高级排版-81-705B8C)](#-高级排版分级视觉)
 [![No Build](https://img.shields.io/badge/构建-零依赖-success)](#-快速开始)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#-作者)
@@ -51,7 +51,7 @@
 - **AI 文章创作**：填入你自己的 OpenAI 兼容 API（默认 `https://www.yituohub.si/`），模型列表自动拉取；六种文章类型 + 自定义 prompt、三档篇幅 + 自定义字数，流式生成公众号文章 Markdown，一键送进排版工坊。
 - **配图零门槛**：Ctrl+V 粘贴截图 / 拖入 / 选文件，自动压缩转 base64 内联进文章，不依赖图床；也支持自建图床（兰空 / EasyImage / sm.ms 风格）自动上传换外链，上传失败自动回退 base64。
 - **生图工作台**：顶栏一键直达 `studio.yituohub.com/gen/`，注册绑定自己的 Yi Tuo Hub 密钥，用 gpt-image-2 系列模型文生图、参考图改图，文章封面与配图直接出图。
-- **基础排版主题库**收录 16 套蓝梦原创视觉和 5 款静态创意主题。新款「潮汐手札」默认用孔雀青，结合复古号外的双线刊头、胶片影志的分镜章节与水墨长卷的竖线引文。旧 18 套基础主题备份于分支 `backup/before-theme-restructure-20261104`。
+- **基础排版主题库**收录 16 套蓝梦原创视觉和 6 款静态创意主题。新款「实操手册」面向 AI 工具与配置教程，提供顶部色条刊头、步骤速览、STEP 胶囊章节与 TIP 提示卡。旧 18 套基础主题备份于分支 `backup/before-theme-restructure-20261104`。
 - **六档高级排版**：“高级排版”库提供 L1 黑白极简单例，以及 16 套主题各自的 L2–L6；静态简约、静态标题栏、静态主题场景、标题动效和完整主题动效都在原 Studio 内切换。
 - **动态 / 静态成对**：L5、L6 可直接切换为几何一致的静态回退；正文、章节文字始终保持普通可编辑 HTML。
 - **终稿结构不重造**：L4–L6 直接以冻结的 V24 静态终稿和其 V6 动态派生模板为结构源；标题、导读框、目录、章节装饰与尾部 `content_anchor` 原样保留，只替换 Markdown 文本槽。
@@ -105,11 +105,11 @@
 </tr>
 </table>
 
-## 🎨 21 套基础排版
+## 🎨 22 套基础排版
 
 | 分组 | 主题 |
 |------|------|
-| **创意新款**（纯静态内联结构） | 水墨长卷 · 复古号外 · 像素游戏机 · 胶片影志 · 潮汐手札 |
+| **创意新款**（纯静态内联结构） | 水墨长卷 · 复古号外 · 像素游戏机 · 胶片影志 · 潮汐手札 · 实操手册 |
 | **高级排版**（蓝梦原创视觉，来自 [wechat-motion-layout-studio](https://github.com/lanmengSakura/wechat-motion-layout-studio)，16 套） | 墨红社论 · 黑金刊读 · 松烟刊读 · 珊瑚杂志 · 瑞士信号 · 柑橘报告 · 蓝图网格 · 稻纸朱砂 · 植物手记 · 柔和陶土 · 深海终端 · 雾蓝研究 · 紫灰工作室 · 新粗野 · 暗夜编辑 · 档案棕褐 |
 
 > 旧 18 套基础主题（杂志编辑部 / 经典复刻 / 新锐系列）已下线，备份于分支 `backup/before-theme-restructure-20261104`。“高级排版”使用蓝梦原创的独立注册表与 Production V6 组件，避免和基础换色模板混为一类。其中「松烟刊读」为项目内自「黑金刊读」派生的姊妹篇。

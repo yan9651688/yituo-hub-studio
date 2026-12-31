@@ -367,6 +367,14 @@
       underline: 'border-bottom:2px solid #49736C;font-weight:600;',
       cover: 'minimal', sectionTitle: 'line', quote: 'leftbar', toc: 'list', signature: 'line', code: 'light',
       c: { primary: '#086C70', deep: '#122F34', light: '#49736C', tint: '#EFF7F5', ink: '#122F34', text: '#264349', sub: '#47636A', border: '#BCD4D0', accent: '#086C70', coverA: '#086C70', coverB: '#122F34', codeBg: '#EFF7F5' }
+    },
+    {
+      id: 'tech-manual', name: '实操手册', en: 'TECH MANUAL', kickerZh: '实操手册', group: 'creative',
+      desc: '极客蓝 · 步骤徽章与截图实操',
+      swatch: '#2B4ACB', radius: '6px',
+      underline: 'border-bottom:2px solid #3D5A99;font-weight:600;',
+      cover: 'minimal', sectionTitle: 'chip', quote: 'leftbar', toc: 'list', signature: 'line', code: 'light',
+      c: { primary: '#2B4ACB', deep: '#152238', light: '#3D5A99', tint: '#F4F7FC', ink: '#152238', text: '#24344D', sub: '#4A5A75', border: '#D4DFF0', accent: '#2B4ACB', coverA: '#2B4ACB', coverB: '#152238', codeBg: '#F4F7FC' }
     }
   ];
 
